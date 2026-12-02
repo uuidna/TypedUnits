@@ -1,0 +1,16 @@
+# TypedUnits · QPU Adapter
+
+A fast units and dimensions library with support for static dimensionality checking and protobuffer serialization.
+
+- **Upstream model**: <https://github.com/quantumlib/TypedUnits>
+- **Primary language**: Python
+- **QPU endpoint**: <https://qpu.uuidna.com/api/mcp>
+- **QPU tools**: `chemistry-simulation`, `processor`, `echo_benchmark`
+- **QPU register address**: `be9cb171-f97f-82ee-9ce5-316d3ef5388a`
+
+## Test
+
+```bash
+npm run test:native   # PYTHONPATH=src python3 -m unittest discover -s tests -v
+npm test              # node --test tests/adapter.test.ts
+```

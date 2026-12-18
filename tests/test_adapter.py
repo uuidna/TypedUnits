@@ -1,4 +1,5 @@
 import unittest
+from typedunits_qpu.mcp_client import call_tool
 from typedunits_qpu import bohr_angstrom_molecule, quantum_echoes_benchmark, quantumlib_metadata, willow_specs
 
 
@@ -13,6 +14,13 @@ class TypedUnitsAdapterTests(unittest.TestCase):
         self.assertEqual(willow["qubits"], 105)
         echo = quantum_echoes_benchmark()["structuredContent"]
         self.assertEqual(echo["speedup"], 13000)
+
+
+    def test_full_use_cases(self) -> None:
+        from typedunits_qpu.mcp_client import assert_proof_receipt
+        assert_proof_receipt(call_tool("echo_benchmark", {}))
+        with self.assertRaises(RuntimeError):
+            call_tool("processor", {"name": "NoSuchProcessor"})
 
 
 if __name__ == "__main__":

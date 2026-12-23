@@ -4,13 +4,11 @@ A fast units and dimensions library with support for static dimensionality check
 
 - **Upstream model**: <https://github.com/quantumlib/TypedUnits>
 - **Primary language**: Python
-- **QPU endpoint**: <https://qpu.uuidna.com/api/mcp>
-- **QPU tools**: `chemistry-simulation`, `processor`, `echo_benchmark`
-- **QPU register address**: `be9cb171-f97f-82ee-9ce5-316d3ef5388a`
+- **Computed by**: the upstream `typedunits` package (`tunits`), locally (`bohr_angstrom_molecule`); no network call
 
 ## Test
 
 ```bash
-npm run test:native   # PYTHONPATH=src python3 -m unittest discover -s tests -v
+npm run test:native   # PYTHONPATH=src ${PYTHON:-python3} -m unittest discover -s tests -v (Python ≥ 3.10 with typedunits installed)
 npm test              # node --test tests/adapter.test.ts
 ```

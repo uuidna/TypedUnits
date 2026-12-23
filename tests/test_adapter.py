@@ -1,26 +1,48 @@
 import unittest
-from typedunits_qpu.mcp_client import call_tool
-from typedunits_qpu import bohr_angstrom_molecule, quantum_echoes_benchmark, quantumlib_metadata, willow_specs
+
+from typedunits_qpu import bohr_angstrom_molecule, quantumlib_metadata
 
 
 class TypedUnitsAdapterTests(unittest.TestCase):
-    def test_units_across_qpu(self) -> None:
-        repo = quantumlib_metadata()["structuredContent"]["repositories"][0]
-        self.assertEqual(repo["name"], "TypedUnits")
-        self.assertTrue(repo["sealed"])
-        chem = bohr_angstrom_molecule()["structuredContent"]
-        self.assertAlmostEqual(chem["molecule"]["bondLength"], 0.7414, places=4)
-        willow = willow_specs()["structuredContent"]
-        self.assertEqual(willow["qubits"], 105)
-        echo = quantum_echoes_benchmark()["structuredContent"]
-        self.assertEqual(echo["speedup"], 13000)
+    def test_metadata_names_upstream_package(self) -> None:
+        meta = quantumlib_metadata()
+        self.assertEqual(meta["repository"], "TypedUnits")
+        self.assertEqual(meta["package"], "typedunits")
+        self.assertEqual(meta["module"], "tunits")
 
+    def test_bond_length_converts_through_tunits(self) -> None:
+        import tunits
 
-    def test_full_use_cases(self) -> None:
-        from typedunits_qpu.mcp_client import assert_proof_receipt
-        assert_proof_receipt(call_tool("echo_benchmark", {}))
-        with self.assertRaises(RuntimeError):
-            call_tool("processor", {"name": "NoSuchProcessor"})
+        r = bohr_angstrom_molecule(0.7414)
+        self.assertAlmostEqual(r["bondLength"]["angstrom"], 0.7414)
+        self.assertAlmostEqual(r["bondLength"]["nanometer"], 0.07414)
+        self.assertAlmostEqual(r["bondLength"]["picometer"], 74.14)
+        a0 = tunits.bohr_radius["Ang"]
+        self.assertAlmostEqual(r["bohrRadius"]["angstrom"], a0)
+        self.assertAlmostEqual(r["bondLength"]["bohr"] * a0, 0.7414)
+        self.assertGreater(r["bondLength"]["bohr"], r["bondLength"]["angstrom"])
+
+    def test_bohr_is_linear_in_bond_length(self) -> None:
+        one = bohr_angstrom_molecule(1.0)["bondLength"]["bohr"]
+        two = bohr_angstrom_molecule(2.0)["bondLength"]["bohr"]
+        self.assertAlmostEqual(two, 2 * one)
+
+    def test_rejects_bad_input(self) -> None:
+        with self.assertRaises(ValueError):
+            bohr_angstrom_molecule(0)
+        with self.assertRaises(ValueError):
+            bohr_angstrom_molecule(-1.0)
+
+    def test_left_out_functions_are_gone(self) -> None:
+        import typedunits_qpu
+
+        self.assertFalse(hasattr(typedunits_qpu, "willow_specs"))
+        self.assertFalse(hasattr(typedunits_qpu, "quantum_echoes_benchmark"))
+
+    def test_no_network_client_remains(self) -> None:
+        import importlib.util
+
+        self.assertIsNone(importlib.util.find_spec("typedunits_qpu.mcp_client"))
 
 
 if __name__ == "__main__":

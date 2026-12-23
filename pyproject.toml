@@ -1,9 +1,10 @@
 [project]
 name = "typedunits-qpu"
 version = "1.1.1"
-description = "A fast units and dimensions library with support for static dimensionality checking and protobuffer serialization. \u2014 adapter for qpu.uuidna.com"
+description = "A fast units and dimensions library with support for static dimensionality checking and protobuffer serialization. \u2014 local adapter over upstream TypedUnits"
 license = { text = "CC-BY-NC-ND-4.0" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
+dependencies = ["typedunits>=0.0.2"]
 
 [build-system]
 requires = ["setuptools"]
